@@ -99,6 +99,9 @@ function GetFilter(&$params) {
     }
     
     $manager = filter_input(INPUT_GET, 'manager');
+    if(empty($manager) && !IsInRole([ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]])) {
+        $manager = GetUserId();
+    }
     if(!empty($manager)) {
         $filter .= empty($filter) ? " where c.manager_id = ?" : " and c.manager_id = ?";
         $params[] = $manager;
@@ -236,6 +239,7 @@ $status_id = null;
                                onchange="javascript: this.form.submit();" />
                     </form>
                     <form class="form-inline d-inline" method="get">
+                        <?php if(IsInRole([ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]])): ?>
                         <select id="manager" name="manager" class="form-control" multiple="multiple" onchange="javascript: this.form.submit();">
                             <option value="">Менеджер...</option>
                             <?php
@@ -246,6 +250,7 @@ $status_id = null;
                             <option value="<?=$row['id'] ?>"<?=$row['id'] == filter_input(INPUT_GET, 'manager') ? " selected='selected'" : "" ?>><?=(mb_strlen($row['first_name']) == 0 ? '' : mb_substr($row['first_name'], 0, 1).'. ').$row['last_name'] ?></option>
                             <?php endwhile; ?>
                         </select>
+                        <?php endif; ?>
                         <select id="customer" name="customer" class="form-control" multiple="multiple" onchange="javascript: this.form.submit();">
                             <?php
                             $get_customer = filter_input(INPUT_GET, "customer");
