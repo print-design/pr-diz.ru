@@ -256,6 +256,7 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <?php endif; ?>
                     <th>Заказчик&nbsp;&nbsp;<?= OrderLink('customer') ?></th>
                     <th>Заказ</th>
+                    <th class="text-right">Объем</th>
                     <th>Тип работы&nbsp;&nbsp;<?= OrderLink('work_type') ?></th>
                     <th class="text-right">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
                     <th class="text-right">Вес брутто</th>
@@ -349,6 +350,7 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <?php endif; ?>
                     <td><a href="javascript: void(0);" class="customer" data-toggle="modal" data-target="#customerModal" data-customer-id="<?=$row['customer_id'] ?>"><?=$row['customer'] ?></a></td>
                     <td><?=$row['calculation'] ?></td>
+                    <td class="text-nowrap text-right"><?= DisplayNumber($row['quantity'], 0).' '.UNIT_NAMES[$row['unit']] ?></td>
                     <td class="text-nowrap"><?=WORK_TYPE_NAMES[$row['work_type_id']] ?></td>
                     <td class="text-nowrap text-right"><?= DisplayNumber(floatval($row['weight_cut']), 1) ?> кг</td>
                     <td class="text-nowrap text-right"><?= $row['gross_weight'] !== null ? DisplayNumber(floatval($row['gross_weight']), 0).' кг' : '—' ?></td>
