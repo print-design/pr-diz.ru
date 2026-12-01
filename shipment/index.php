@@ -101,7 +101,6 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                         }
                         
                         $manager = filter_input(INPUT_GET, 'manager');
-                        
                         if(!empty($manager)) {
                             $filter .= " and c.manager_id = ?";
                             array_push($params, $manager);
