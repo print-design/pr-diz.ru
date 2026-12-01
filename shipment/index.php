@@ -250,6 +250,7 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                 <tr>
                     <th><input type="checkbox" id="select_all_orders_checkbox" /></th>
                     <th>ID&nbsp;&nbsp;<?= OrderLink('id') ?></th>
+                    <th>Дата расчета</th>
                     <?php if($status == ORDER_STATUS_SHIPPED): ?>
                     <th>Дата отгрузки&nbsp;&nbsp;<?= OrderLink('date') ?></th>
                     <?php endif; ?>
@@ -259,12 +260,12 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <th class="text-right">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
                     <th class="text-right">Вес брутто</th>
                     <th class="text-right">Поступило / Остаток</th>
-                    <th>Статус&nbsp;&nbsp;<?= OrderLink('status') ?></th>
                     <th>Менеджер</th>
+                    <th>Статус&nbsp;&nbsp;<?= OrderLink('status') ?></th>
                     <th></th>
                 </tr>
             <?php
-            $sql = "select c.id, c.customer_id, c.work_type_id, "
+            $sql = "select c.id, c.date, c.quantity, c.unit, c.customer_id, c.work_type_id, "
                     . "cus.name as customer, c.name as calculation, concat(u.last_name, ' ', left(first_name, 1), '.') as manager, c.raport, c.length, c.unit, c.quantity, "
                     . "c.duplicate_quantity_sum quantity_sum, c.duplicate_gap_raport gap_raport, "
                     . "c.duplicate_length_cut length_cut, c.duplicate_weight_cut weight_cut, c.duplicate_status_id status_id, "
@@ -337,6 +338,10 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <td><input type="checkbox" class="order-select-checkbox" value="<?=$row['id'] ?>" /></td>
                     <td class="text-nowrap"><?=$row['customer_id'].'-'.$row['num_for_customer'] ?></td>
                     <?php
+                    $order_date = DateTime::createFromFormat('Y-m-d H:i:s', $row['date']);
+                    ?>
+                    <td><?= $order_date->format('d.m') ?><br /><span style="font-size: smaller;"><?=$order_date->format("H:i") ?></span></td>
+                    <?php
                     if($status == ORDER_STATUS_SHIPPED):
                         $shipping_date = DateTime::createFromFormat('Y-m-d H:i:s', $row['status_date']);
                     ?>
@@ -351,8 +356,8 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                         <?= DisplayNumber(floatval($row['duplicate_payment_total']), 2) ?> ₽
                         <div style="font-size: smaller;" class="text-nowrap">остаток <?= DisplayNumber(floatval($row['duplicate_shipping_cost']) - floatval($row['duplicate_payment_total']), 2) ?> ₽</div>
                     </td>
-                    <td class="text-nowrap" data-toggle="modal" data-target="#status_track" style="cursor: pointer;" onclick="javascript:  StatusTrack(<?=$row['id'] ?>);"><?php ShowOrderStatus($row['status_id'], $row['length_cut'], $row['weight_cut'], $row['quantity_sum'], $row['quantity'], $row['unit'], $row['raport'], $row['length'], $row['gap_raport'], $row['status_comment']); ?></td>
                     <td class="text-nowrap"><?=$row['manager'] ?></td>
+                    <td class="text-nowrap" data-toggle="modal" data-target="#status_track" style="cursor: pointer;" onclick="javascript:  StatusTrack(<?=$row['id'] ?>);"><?php ShowOrderStatus($row['status_id'], $row['length_cut'], $row['weight_cut'], $row['quantity_sum'], $row['quantity'], $row['unit'], $row['raport'], $row['length'], $row['gap_raport'], $row['status_comment']); ?></td>
                     <td>
                         <a href="details.php<?= BuildQueryAddRemove('id', $row['id'], 'status') ?>"><img src="<?=APPLICATION ?>/images/icons/vertical-dots.svg" /></a>
                     </td>
