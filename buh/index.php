@@ -241,12 +241,12 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <th>Дата расчета</th>
                     <th>Заказчик&nbsp;&nbsp;<?= OrderLink('customer') ?></th>
                     <th>Заказ</th>
-                    <th class="text-right">Объем</th>
+                    <th>Объем</th>
                     <th class="text-nowrap">Тип работы&nbsp;&nbsp;<?= OrderLink('work_type') ?></th>
                     <?php if(!IsInRole(ROLE_NAMES[ROLE_MANAGER])): ?>
-                    <th class="text-right text-nowrap">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
+                    <th class="text-nowrap">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
                     <?php endif; ?>
-                    <th class="text-right">Поступило / Остаток</th>
+                    <th class="text-nowrap">Поступило / Остаток</th>
                     <th>Менеджер</th>
                     <th>Статус&nbsp;&nbsp;<?= OrderLink('status') ?></th>
                     <th></th>

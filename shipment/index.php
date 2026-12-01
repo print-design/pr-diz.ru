@@ -256,11 +256,11 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <?php endif; ?>
                     <th>Заказчик&nbsp;&nbsp;<?= OrderLink('customer') ?></th>
                     <th>Заказ</th>
-                    <th class="text-right">Объем</th>
-                    <th>Тип работы&nbsp;&nbsp;<?= OrderLink('work_type') ?></th>
-                    <th class="text-right">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
-                    <th class="text-right">Вес брутто</th>
-                    <th class="text-right">Поступило / Остаток</th>
+                    <th>Объем</th>
+                    <th class="text-nowrap">Тип работы&nbsp;&nbsp;<?= OrderLink('work_type') ?></th>
+                    <th class="text-nowrap">Вес нетто&nbsp;&nbsp;<?= OrderLink('weight') ?></th>
+                    <th>Вес брутто</th>
+                    <th class="text-nowrap">Поступило / Остаток</th>
                     <th>Менеджер</th>
                     <th>Статус&nbsp;&nbsp;<?= OrderLink('status') ?></th>
                     <th></th>
