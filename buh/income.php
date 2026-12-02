@@ -131,7 +131,7 @@ if($row = $fetcher->Fetch()) {
 }
 
 // Список поступлений
-$sql = "select p.id, p.order_id, p.paid_at, c.customer_id, c.duplicate_num_for_customer, p.payment_num, cus.name customer, c.name, p.amount, p.currency, u.last_name, u.first_name "
+$sql = "select p.id, p.order_id, p.paid_at, c.customer_id, c.duplicate_num_for_customer, p.payment_num, cus.name customer, c.name, c.quantity, c.unit, p.amount, p.currency, u.last_name, u.first_name "
         . "from payment p "
         . "inner join calculation c on p.order_id = c.id "
         . "inner join customer cus on c.customer_id = cus.id "
@@ -279,6 +279,7 @@ $status_id = null;
                     <th class="text-nowrap">№ платежа</th>
                     <th>Заказчик&nbsp;&nbsp;<?= OrderLink('customer') ?></th>
                     <th>Заказ</th>
+                    <th class="text-nowrap">Объем заказа</th>
                     <th>Менеджер</th>
                     <th class="text-right">Сумма&nbsp;&nbsp;<?= OrderLink('amount') ?></th>
                     <th></th>
@@ -292,6 +293,7 @@ $status_id = null;
                     <td><?=$income['payment_num'] ?></td>
                     <td><?=$income['customer'] ?></td>
                     <td><?=$income['name'] ?></td>
+                    <td class="text-nowrap"><?= DisplayNumber($income['quantity'], 0).' '.UNIT_NAMES[$income['unit']] ?></td>
                     <td class="text-nowrap"><?=(mb_strlen($income['first_name']) == 0 ? '' : mb_substr($income['first_name'], 0, 1).'. ').$income['last_name'] ?></td>
                     <td class="text-nowrap text-right"><?= DisplayNumber(floatval($income['amount']), 2) ?>&nbsp;<?= CURRENCY_SIGNES[$income['currency']] ?></td>
                     <td>
