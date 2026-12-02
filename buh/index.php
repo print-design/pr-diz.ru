@@ -326,7 +326,7 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                     <td><?=$order_date->format('d.m') ?><br /><span style="font-size: smaller;"><?=$order_date->format("H:i") ?></span></td>
                     <td><a href="javascript: void(0);" class="customer" data-toggle="modal" data-target="#customerModal" data-customer-id="<?=$row['customer_id'] ?>"><?=$row['customer'] ?></a></td>
                     <td><?=$row['calculation'] ?></td>
-                    <td class="text-nowrap text-right"><?= DisplayNumber($row['quantity'], 0).' '.UNIT_NAMES[$row['unit']] ?></td>
+                    <td class="text-nowrap"><?= DisplayNumber($row['quantity'], 0).' '.UNIT_NAMES[$row['unit']] ?></td>
                     <td class="text-nowrap"><?=WORK_TYPE_NAMES[$row['work_type_id']] ?></td>
                     <?php if(!IsInRole(ROLE_NAMES[ROLE_MANAGER])): ?>
                     <td class="text-nowrap text-right"><?= DisplayNumber(floatval($row['weight_cut']), 1) ?> кг</td>
