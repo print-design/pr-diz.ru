@@ -138,7 +138,7 @@ if(null !== filter_input(INPUT_POST, 'create_shipment_submit')) {
         
         if(empty($error_message)) {
             $transaction->Commit();
-            header("Location: details.php?id=$shipment_id");
+            header("Location: details_doc.php?id=$shipment_id");
         }
         else {
             $transaction->Rollback();
@@ -162,6 +162,9 @@ if(!empty($ids)) {
 
 // Значения, которые будут записаны -- пересчитанные тем же способом, что и при отправке формы
 $totals = GetShipmentTotals($ids, $pallet_ids);
+
+// Статус
+$status = null;
 ?>
 <!DOCTYPE html>
 <html lang="ru">
