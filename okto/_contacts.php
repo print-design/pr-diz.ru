@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $me = GetUserId();
 $sql = "select u.id, u.last_name, u.first_name, "

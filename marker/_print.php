@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: marker/print.php, marker/roll.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MARKER]));
+
 require '../vendor/autoload.php';
 use chillerlan\QRCode\QRCode;
 

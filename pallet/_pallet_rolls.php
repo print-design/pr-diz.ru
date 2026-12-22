@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: pallet/index.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER], ROLE_NAMES[ROLE_MANAGER]));
+
 $pallet_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $getstring = filter_input(INPUT_GET, 'getstring');
 $decoded = rawurldecode($getstring);

@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: order/create.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]));
+
 $laminator_id = filter_input(INPUT_GET, 'laminator_id', FILTER_VALIDATE_INT);
 $min_width = filter_input(INPUT_GET, 'min_width');
 

@@ -1,5 +1,8 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: cut/index.php
+RequireRole(array_merge(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_LAM_HEAD]), CUTTER_USERS));
 require '../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

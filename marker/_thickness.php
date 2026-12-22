@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: marker/print.php, marker/roll.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MARKER]));
+
 // Получение толщин плёнки по ID марки для раскрывающегося списка
 $film_id = filter_input(INPUT_GET, 'film_id', FILTER_VALIDATE_INT);
 

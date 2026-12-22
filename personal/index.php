@@ -15,7 +15,11 @@ $phone = '';
 
 $sql = "select username, last_name, first_name, email, phone from user where id = ?";
 $fetcher = new Fetcher($sql, [GetUserId()]);
-if($row = $fetcher->Fetch()) {
+if(IsInRole(CUTTER_USERS)) {
+    // ID резчика совпадает с ID обычного пользователя, поэтому данные из таблицы user ему не показываем
+    $username = AuthValue('username');
+}
+elseif($row = $fetcher->Fetch()) {
     $username = $row['username'];
     $last_name = $row['last_name'];
     $first_name = $row['first_name'];

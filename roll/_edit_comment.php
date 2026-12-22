@@ -1,6 +1,9 @@
 <?php
 require_once '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: roll/index.php, pallet/index.php, карточки рулона и паллета
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER]));
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $text = filter_input(INPUT_GET, 'text') ?? '';
 $error = '';

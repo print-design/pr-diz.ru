@@ -1,6 +1,9 @@
 <?php
 require_once '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: include/footer_cutter_name.php
+RequireRole(CUTTER_USERS);
+
 $current_time = new DateTime();
 $current_hour = intval($current_time->format('G'));
 $current_shift = 'day';

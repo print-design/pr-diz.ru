@@ -1,5 +1,8 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: plan/index.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]));
 require '../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: roll/new.php, pallet/new.php, cutter/
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER], ROLE_NAMES[ROLE_MANAGER_SENIOR], ROLE_NAMES[ROLE_CUTTER]));
+
 $supplier_id = filter_input(INPUT_GET, 'supplier_id', FILTER_VALIDATE_INT);
 if(!empty($supplier_id)) {
     $fetcher = (new Fetcher("select name from supplier where id = ?", [$supplier_id]));

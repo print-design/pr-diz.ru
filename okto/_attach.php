@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
+
 $user_id = GetUserId();
 $sql = "select id, image, pdf from dialog_user_image where user_id = ?";
 $fetcher = new Fetcher($sql, [$user_id]);

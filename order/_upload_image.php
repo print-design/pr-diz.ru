@@ -1,5 +1,9 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: order/techmap.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]));
+filter_input(INPUT_POST, 'object') == PRINTING ? RequireOwnPrinting(filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT)) : RequireOwnStream(filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT));
 include '../include/myimage.php';
 
 // Размеры загружаемых картинок

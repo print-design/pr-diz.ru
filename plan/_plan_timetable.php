@@ -23,11 +23,7 @@ class PlanTimetable {
         $this->dateFrom = $dateFrom;
         $this->dateTo = $dateTo;
                 
-        if((IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD])) || IsCutterSoma()) 
-                && !(IsInRole(ROLE_NAMES[ROLE_SCHEDULER]) && ($this->work_id == WORK_LAMINATION || $this->work_id == WORK_CUTTING)) 
-                && !(IsInRole(ROLE_NAMES[ROLE_LAM_HEAD]) && $this->work_id != WORK_LAMINATION && $this->work_id != WORK_CUTTING)) {
-            $this->editable = true;
-        }
+        $this->editable = CanEditPlan($this->work_id);
         
         // Работники
         $sql = "select id, first_name, last_name, role_id, active from plan_employee order by last_name, first_name";

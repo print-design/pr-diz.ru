@@ -11,7 +11,7 @@ if(empty($_SESSION[CSRF_TOKEN])) {
 // Защита от CSRF: для каждого POST-запроса проверяем, что пришедший токен совпадает
 // с тем, что хранится в сессии пользователя. Токен уже выводится во все формы проекта,
 // здесь мы впервые начинаем его реально проверять.
-/*if($_SERVER['REQUEST_METHOD'] === 'POST') {
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_csrf_token = filter_input(INPUT_POST, CSRF_TOKEN);
     
     if(empty($submitted_csrf_token) || empty($_SESSION[CSRF_TOKEN]) || !hash_equals($_SESSION[CSRF_TOKEN], $submitted_csrf_token)) {
@@ -26,7 +26,7 @@ if(empty($_SESSION[CSRF_TOKEN])) {
                 . '<div style="font-family: sans-serif; max-width: 500px; margin: 100px auto; text-align: center;">'
                 . '<h2>Истекла сессия</h2><p>Пожалуйста, обновите страницу и попробуйте снова.</p></div></body></html>');
     }
-}*/
+}
 
 global $weekdays;
 
@@ -246,6 +246,116 @@ function IsInRole($role) {
     }
     
     return false;
+}
+
+// ПРОВЕРКА ПРАВ В ОБРАБОТЧИКАХ (AJAX-запросы, печать, выгрузки)
+// Права обработчика совпадают с правами страниц, с которых он вызывается.
+// Если меняются права страницы, нужно поменять их и здесь, и в её обработчиках.
+
+// Роли, которым доступен просмотр плана (plan/index.php). Плюс резчик "Сомы", см. CanViewPlan().
+const PLAN_VIEW_ROLES = array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_STOREKEEPER], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD], ROLE_NAMES[ROLE_PACKER], ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_COLORIST]);
+
+// Прекращает работу обработчика с кодом 403
+function DenyAccess() {
+    http_response_code(403);
+    exit("Недостаточно прав");
+}
+
+// Продолжает работу, только если у пользователя одна из перечисленных ролей
+function RequireRole($roles) {
+    if(!LoggedIn() || !IsInRole($roles)) {
+        DenyAccess();
+    }
+}
+
+// Продолжает работу для любого авторизованного пользователя
+function RequireLogin() {
+    if(!LoggedIn()) {
+        DenyAccess();
+    }
+}
+
+// Обычный менеджер работает только со своими заказами (как в order/details.php и order/techmap.php).
+// Остальных ролей эта проверка не касается.
+function RequireOwnCalculation($calculation_id) {
+    if(IsInRole(ROLE_NAMES[ROLE_MANAGER]) && !IsInRole(ROLE_NAMES[ROLE_MANAGER_SENIOR])) {
+        $row = (new Fetcher("select manager_id from calculation where id = ?", [$calculation_id]))->Fetch();
+        
+        if($row && $row['manager_id'] != GetUserId()) {
+            DenyAccess();
+        }
+    }
+}
+
+// То же самое, если известен ID тиража (calculation_quantity)
+function RequireOwnPrinting($printing_id) {
+    $row = (new Fetcher("select calculation_id from calculation_quantity where id = ?", [$printing_id]))->Fetch();
+    RequireOwnCalculation($row ? $row['calculation_id'] : null);
+}
+
+// То же самое, если известен ID ручья (calculation_stream)
+function RequireOwnStream($stream_id) {
+    $row = (new Fetcher("select calculation_id from calculation_stream where id = ?", [$stream_id]))->Fetch();
+    RequireOwnCalculation($row ? $row['calculation_id'] : null);
+}
+
+function CanViewPlan() {
+    return IsInRole(PLAN_VIEW_ROLES) || IsCutterSoma();
+}
+
+// Может ли пользователь изменять план для данного вида работ.
+// Используется и при показе плана (PlanTimetable), и в обработчиках плана.
+function CanEditPlan($work_id) {
+    if(IsInRole(ROLE_NAMES[ROLE_TECHNOLOGIST]) || IsCutterSoma()) {
+        return true;
+    }
+    
+    // Планировщик не изменяет ламинацию и резку
+    if(IsInRole(ROLE_NAMES[ROLE_SCHEDULER])) {
+        return $work_id != WORK_LAMINATION && $work_id != WORK_CUTTING;
+    }
+    
+    // Начальник участка ламинации и резки изменяет только их
+    if(IsInRole(ROLE_NAMES[ROLE_LAM_HEAD])) {
+        return $work_id == WORK_LAMINATION || $work_id == WORK_CUTTING;
+    }
+    
+    return false;
+}
+
+function RequirePlanEdit($work_id) {
+    if(!LoggedIn() || !CanEditPlan($work_id)) {
+        DenyAccess();
+    }
+}
+
+// Вид работ определяется по самой записи плана, а не по параметру запроса.
+// $plan_type - PLAN_TYPE_EVENT, PLAN_TYPE_EDITION или PLAN_TYPE_CONTINUATION
+function RequirePlanEditByRecord($plan_type, $id) {
+    RequireLogin();
+    $sql = "";
+    
+    switch($plan_type) {
+        case PLAN_TYPE_EVENT:
+            $sql = "select work_id from plan_event where id = ?";
+            break;
+        case PLAN_TYPE_EDITION:
+            $sql = "select work_id from plan_edition where id = ?";
+            break;
+        case PLAN_TYPE_CONTINUATION:
+            $sql = "select pe.work_id from plan_continuation pc inner join plan_edition pe on pc.plan_edition_id = pe.id where pc.id = ?";
+            break;
+        default:
+            DenyAccess();
+    }
+    
+    $row = (new Fetcher($sql, [$id]))->Fetch();
+    
+    if(!$row) {
+        DenyAccess();
+    }
+    
+    RequirePlanEdit($row['work_id']);
 }
 
 function DisplayNumber($value, $decimals) {
@@ -737,9 +847,17 @@ class Transaction {
 
 // Выгрузка картинки
 if(null !== filter_input(INPUT_POST, 'download_image_submit')) {
+    // Скачивать макеты могут те же, кто может их просматривать (см. include/big_image_show.php)
+    RequireRole(array_merge(PLAN_VIEW_ROLES, CUTTER_USERS));
+    
     $object = filter_input(INPUT_POST, 'object');
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $image = filter_input(INPUT_POST, 'image');
+    
+    // $image используется как часть имени колонки, поэтому проверяем по строгому списку допустимых значений
+    if(!in_array($image, ['1', '2'], true)) {
+        $image = null;
+    }
     
     if(!empty($object) && !empty($id) && !empty($image)) {
         $sql = "";

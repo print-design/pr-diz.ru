@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: buh/index.php, buh/income.php, shipment/index.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_MANAGER]));
+
 $result = array();
 $q = filter_input(INPUT_GET, 'q');
 $customer = filter_input(INPUT_GET, 'customer', FILTER_VALIDATE_INT);

@@ -1,6 +1,9 @@
 <?php
 require_once './_plan_timetable.php';
 
+// Права те же, что и на вызывающих страницах: plan/index.php
+if(!CanViewPlan()) DenyAccess();
+
 $date_from = null;
 $date_to = null;
 GetDateFromDateTo(filter_input(INPUT_GET, 'from'), filter_input(INPUT_GET, 'to'), $date_from, $date_to);

@@ -1,5 +1,8 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: roll/index.php, pallet/index.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER]));
 require '../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

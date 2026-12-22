@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
+
 $user_id_from = filter_input(INPUT_POST, 'user_id_from');
 $user_id_to = filter_input(INPUT_POST, 'user_id_to');
 $message = filter_input(INPUT_POST, 'message');

@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: order/index.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]));
+
 $sql = "";
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 

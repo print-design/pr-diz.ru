@@ -1,5 +1,8 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
 ?>
 <div id="dialog_content">
 <?php

@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: план, заказы, резка, упаковка, бухгалтерия, отгрузка
+RequireRole(array_merge(PLAN_VIEW_ROLES, CUTTER_USERS));
+
 // Отображение статуса заказа
 function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $quantity, $unit, $raport, $length, $gap_raport, $status_comment) {
     include '../include/order_status_index.php';

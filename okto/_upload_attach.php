@@ -1,5 +1,8 @@
 <?php
 include '../include/topscripts.php';
+
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
 include '../include/myimage.php';
 
 // Размеры загружаемых картинок

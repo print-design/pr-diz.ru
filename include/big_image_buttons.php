@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: план, резка, упаковка, бухгалтерия, отгрузка, тех. карта
+RequireRole(array_merge(PLAN_VIEW_ROLES, CUTTER_USERS));
+
 $object = filter_input(INPUT_GET, 'object');
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $image = filter_input(INPUT_GET, 'image');

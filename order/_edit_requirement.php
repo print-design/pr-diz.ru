@@ -1,6 +1,10 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: order/techmap.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]));
+RequireOwnCalculation(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT));
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $i = filter_input(INPUT_GET, 'i');
 $value = filter_input(INPUT_GET, 'value') ?? '';

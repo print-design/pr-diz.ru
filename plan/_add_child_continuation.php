@@ -1,6 +1,9 @@
 <?php
 require_once '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: plan/index.php
+RequirePlanEditByRecord(PLAN_TYPE_CONTINUATION, filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT));
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $error = "";
 

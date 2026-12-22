@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: cutter/print.php, cutter/print_remain.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_CUTTER]));
+
 // Если не задано значение cutting_wind_id, перенаправляем на список
 $cutting_wind_id = filter_input(INPUT_GET, 'cutting_wind_id', FILTER_VALIDATE_INT);
 if(empty($cutting_wind_id)) {

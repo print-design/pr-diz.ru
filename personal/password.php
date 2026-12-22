@@ -2,7 +2,9 @@
 include '../include/topscripts.php';
 
 // Авторизация
-if(!LoggedIn()) {
+// Резчики входят не через таблицу user, а их ID совпадают с ID обычных пользователей.
+// Без этой проверки резчик изменил бы чужой профиль.
+if(!LoggedIn() || IsInRole(CUTTER_USERS)) {
     include '../include/_unauthorized.php';
 }
         

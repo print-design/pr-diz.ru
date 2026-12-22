@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: okto/index.php
+RequireLogin();
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $is_user_image = filter_input(INPUT_GET, 'is_user_image');
 

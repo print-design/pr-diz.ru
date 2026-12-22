@@ -1,6 +1,9 @@
 <?php
 include '../include/topscripts.php';
 
+// Права те же, что и на вызывающих страницах: order/create.php
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]));
+
 $film_variation_id = filter_input(INPUT_GET, 'film_variation_id', FILTER_VALIDATE_INT);
 $result = array("text" => "нет данных", "price" => "", "currency" => "", "currency_local" => "");
 
