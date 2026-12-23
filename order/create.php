@@ -8,6 +8,11 @@ if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]))) {
     include '../include/_unauthorized.php';
 }
 
+// Чужой менеджер смотреть и изменять объект не имеет право
+if(IsForeignCalculation(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT)) || IsForeignCalculation(filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT))) {
+    include '../include/_unauthorized.php';
+}
+
 // ID заказчика
 $new_customer_id = null;
 

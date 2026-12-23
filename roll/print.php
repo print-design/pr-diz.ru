@@ -2,7 +2,7 @@
 include '../include/topscripts.php';
 
 // Права те же, что и на вызывающих страницах: карточка (технолог, кладовщик) и форма прихода (ещё и старший менеджер)
-RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER], ROLE_NAMES[ROLE_MANAGER_SENIOR]));
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER]));
 
 require '../vendor/autoload.php';
 use chillerlan\QRCode\QRCode;

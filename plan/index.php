@@ -10,6 +10,13 @@ if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE
 
 $work_id = filter_input(INPUT_GET, 'work_id', FILTER_VALIDATE_INT);
 $machine_id = filter_input(INPUT_GET, 'machine_id', FILTER_VALIDATE_INT);
+
+// Резчику "Сомы" доступен только план резки
+if(IsCutterSoma() && $work_id != WORK_CUTTING) {
+    header('Location: '.BuildQueryAddRemove('work_id', WORK_CUTTING, 'machine_id'));
+    exit();
+}
+
 $from = filter_input(INPUT_GET, 'from');
 $to = filter_input(INPUT_GET, 'to');
 
@@ -39,6 +46,8 @@ if(empty($work_id) || empty($machine_id)) {
 // Добавление события
 if(null !== filter_input(INPUT_POST, 'add_event_submit')) {
     $work_id = filter_input(INPUT_POST, 'work_id', FILTER_VALIDATE_INT);
+    RequirePlanEdit($work_id);
+    
     $machine_id = filter_input(INPUT_POST, 'machine_id', FILTER_VALIDATE_INT);
     $text = filter_input(INPUT_POST, 'text') ?? '';
     $worktime = filter_input(INPUT_POST, 'worktime');
@@ -52,6 +61,8 @@ if(null !== filter_input(INPUT_POST, 'add_event_submit')) {
 // Удаление события
 if(null !== filter_input(INPUT_POST, 'delete_event_submit')) {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    RequirePlanEditByRecord(PLAN_TYPE_EVENT, $id);
+    
     $sql = "delete from plan_event where id = ?";
     $executer = new Executer($sql, [$id]);
     $error_message = $executer->error;
@@ -59,6 +70,8 @@ if(null !== filter_input(INPUT_POST, 'delete_event_submit')) {
 
 // Закрепление заказа в верхней части очереди
 if(null !== filter_input(INPUT_POST, 'pin_submit')) {
+    RequirePlanEdit($work_id);
+    
     $calculation_id = filter_input(INPUT_POST, 'calculation_id', FILTER_VALIDATE_INT);
     
     $sql = "update calculation set queue_top = 1 where id = ?";
@@ -68,6 +81,8 @@ if(null !== filter_input(INPUT_POST, 'pin_submit')) {
 
 // Отмена закрепления заказа в верхней части очереди
 if(null !== filter_input(INPUT_POST, 'unpin_submit')) {
+    RequirePlanEdit($work_id);
+    
     $calculation_id = filter_input(INPUT_POST, 'calculation_id', FILTER_VALIDATE_INT);
     
     $sql = "update calculation set queue_top = 0 where id = ?";

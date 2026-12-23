@@ -277,13 +277,18 @@ function RequireLogin() {
 
 // Обычный менеджер работает только со своими заказами (как в order/details.php и order/techmap.php).
 // Остальных ролей эта проверка не касается.
-function RequireOwnCalculation($calculation_id) {
+function IsForeignCalculation($calculation_id) {
     if(IsInRole(ROLE_NAMES[ROLE_MANAGER]) && !IsInRole(ROLE_NAMES[ROLE_MANAGER_SENIOR])) {
         $row = (new Fetcher("select manager_id from calculation where id = ?", [$calculation_id]))->Fetch();
-        
-        if($row && $row['manager_id'] != GetUserId()) {
-            DenyAccess();
-        }
+        return $row && $row['manager_id'] != GetUserId();
+    }
+    
+    return false;
+}
+
+function RequireOwnCalculation($calculation_id) {
+    if(IsForeignCalculation($calculation_id)) {
+        DenyAccess();
     }
 }
 
@@ -306,8 +311,13 @@ function CanViewPlan() {
 // Может ли пользователь изменять план для данного вида работ.
 // Используется и при показе плана (PlanTimetable), и в обработчиках плана.
 function CanEditPlan($work_id) {
-    if(IsInRole(ROLE_NAMES[ROLE_TECHNOLOGIST]) || IsCutterSoma()) {
+    if(IsInRole(ROLE_NAMES[ROLE_TECHNOLOGIST])) {
         return true;
+    }
+    
+    // Резчик "Сомы" изменяет только план резки
+    if(IsCutterSoma()) {
+        return $work_id == WORK_CUTTING;
     }
     
     // Планировщик не изменяет ламинацию и резку

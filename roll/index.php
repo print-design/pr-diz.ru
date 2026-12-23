@@ -120,6 +120,8 @@ function BuildRollFilter($status_id) {
 
 // Обработка отправки формы
 if(null !== filter_input(INPUT_POST, 'delete-film-submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST]));
+    
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $type = filter_input(INPUT_POST, 'type');
     

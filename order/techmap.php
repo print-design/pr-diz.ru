@@ -4,7 +4,7 @@ include './calculation.php';
 include './calculation_result.php';
 
 // Авторизация
-if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]))) {
+if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]))) {
     include '../include/_unauthorized.php';
 }
 
@@ -36,6 +36,7 @@ $streams_valid = array();
 // Создание технологической карты
 if(null !== filter_input(INPUT_POST, 'techmap_submit')) {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    RequireOwnCalculation($id);
     
     if(empty($id)) {
         $error_message = "Не указан ID расчёта";
@@ -208,6 +209,7 @@ if(null !== filter_input(INPUT_POST, 'techmap_submit')) {
 if(null !== filter_input(INPUT_POST, 'delete_image_submit')) {
     $object = filter_input(INPUT_POST, 'object');
     $image_owner_id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $object == STREAM ? RequireOwnStream($image_owner_id) : RequireOwnPrinting($image_owner_id);
     $image = filter_input(INPUT_POST, 'image');
     
     // $image используется как часть имени колонки (image1/image2, pdf1/pdf2), поэтому его нельзя
@@ -276,6 +278,7 @@ if(null !== filter_input(INPUT_POST, 'delete_image_submit')) {
 // Постановка в план технологической карты
 if(null !== filter_input(INPUT_POST, 'plan_submit')) {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    RequireOwnCalculation($id);
     
     if(!empty($id)) {
         $error_message = SetCalculationStatus($id, ORDER_STATUS_WAITING, '');
@@ -289,11 +292,12 @@ if(null !== filter_input(INPUT_POST, 'plan_submit')) {
 // Удаление технологической карты
 if(null !== filter_input(INPUT_POST, 'delete_techmap_submit')) {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    RequireOwnCalculation($id);
     $techmap_id = filter_input(INPUT_POST, 'techmap_id', FILTER_VALIDATE_INT);
     
     if(!empty($id) && !empty($techmap_id)) {
-        $sql = "delete from techmap where id = ?";
-        $executer = new Executer($sql, [$techmap_id]);
+        $sql = "delete from techmap where id = ? and calculation_id = ?";
+        $executer = new Executer($sql, [$techmap_id, $id]);
         $error_message = $executer->error;
         
         if(empty($error_message)) {

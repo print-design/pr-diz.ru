@@ -2,7 +2,7 @@
 include '../include/topscripts.php';
 
 // Права те же, что и на вызывающих страницах: user/index.php
-RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]));
+RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST]));
 
 if(null !== filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) && null !== filter_input(INPUT_GET, 'active')) {
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);

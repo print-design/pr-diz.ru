@@ -2,7 +2,7 @@
 require_once '../include/topscripts.php';
 
 // Права те же, что и на вызывающих страницах: cut/take.php
-RequireRole(array_merge(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]), CUTTER_USERS));
+RequireRole(array_merge(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_LAM_HEAD]), CUTTER_USERS));
 
 $machine_id = filter_input(INPUT_GET, 'machine_id', FILTER_VALIDATE_INT);
 

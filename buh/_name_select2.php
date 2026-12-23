@@ -11,6 +11,12 @@ $customer = filter_input(INPUT_GET, 'customer', FILTER_VALIDATE_INT);
 $filter = '';
 $params = ['%'.$q.'%'];
 
+// Обычный менеджер видит только свои заказы
+if(IsInRole(ROLE_NAMES[ROLE_MANAGER]) && !IsInRole(ROLE_NAMES[ROLE_MANAGER_SENIOR])) {
+    $filter .= " and manager_id = ?";
+    array_push($params, GetUserId());
+}
+
 if(!empty($customer)) {
     $filter .= " and customer_id = ?";
     array_push($params, $customer);

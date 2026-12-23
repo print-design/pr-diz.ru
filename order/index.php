@@ -140,7 +140,7 @@ function ShowOrderStatus($status_id, $length_cut, $weight_cut, $quantity_sum, $q
                         }
                         
                         $manager = filter_input(INPUT_GET, 'manager', FILTER_VALIDATE_INT);
-                        if(empty($manager) && !IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]))) {
+                        if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]))) {
                             $manager = GetUserId();
                         }
                         if(!empty($manager)) {

@@ -4,7 +4,7 @@ include './calculation.php';
 include './calculation_result.php';
 
 // Авторизация
-if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]))) {
+if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]))) {
     include '../include/_unauthorized.php';
 }
 
@@ -21,9 +21,32 @@ $disabled_attr = " disabled = 'disabled'";
 if(null !== filter_input(INPUT_POST, 'change-status-submit')) {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $status_id = filter_input(INPUT_POST, 'status_id', FILTER_VALIDATE_INT);
-    $user_id = GetUserId();
     
-    $error_message = SetCalculationStatus($id, $status_id, '');
+    RequireOwnCalculation($id);
+    
+    // Разрешены только те переходы, для которых есть кнопки в change_status_buttons.php
+    $allowed_statuses = array(
+        ORDER_STATUS_DRAFT => array(ORDER_STATUS_CALCULATION, ORDER_STATUS_TRASH),
+        ORDER_STATUS_TRASH => array(ORDER_STATUS_DRAFT),
+        ORDER_STATUS_CALCULATION => array(ORDER_STATUS_DRAFT),
+        ORDER_STATUS_WAITING => array(ORDER_STATUS_TECHMAP),
+        ORDER_STATUS_CONFIRMED => array(ORDER_STATUS_TECHMAP)
+    );
+    
+    // Одобряют и отклоняют только технолог и старший менеджер
+    if(IsInRole(array(ROLE_NAMES[ROLE_MANAGER_SENIOR], ROLE_NAMES[ROLE_TECHNOLOGIST]))) {
+        array_push($allowed_statuses[ORDER_STATUS_WAITING], ORDER_STATUS_CONFIRMED, ORDER_STATUS_REJECTED);
+    }
+    
+    $row = (new Fetcher("select status_id from calculation_status_history where calculation_id = ? order by id desc limit 1", [$id]))->Fetch();
+    $old_status_id = $row ? intval($row['status_id']) : 0;
+    
+    if(in_array($status_id, $allowed_statuses[$old_status_id] ?? array(), true)) {
+        $error_message = SetCalculationStatus($id, $status_id, '');
+    }
+    elseif($status_id !== $old_status_id) {
+        $error_message = "Статус не изменён: недостаточно прав или статус заказа уже изменился";
+    }
 }
 
 // Получение объекта

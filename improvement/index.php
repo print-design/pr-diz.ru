@@ -4,6 +4,7 @@ include '../include/topscripts.php';
 // Авторизация
 if(!IsInRole(ROLE_NAMES[ROLE_MANAGER_SENIOR]) && !IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]))) {
     header('Location: create.php');
+    exit();
 }
 ?>
 <!DOCTYPE html>

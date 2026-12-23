@@ -4,7 +4,12 @@ include './calculation.php';
 include './calculation_result.php';
 
 // Авторизация
-if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE_NAMES[ROLE_LAM_HEAD], ROLE_NAMES[ROLE_FLEXOPRINT_HEAD]))) {
+if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER]))) {
+    include '../include/_unauthorized.php';
+}
+
+// Чужой менеджер смотреть объект не имеет право
+if(IsForeignCalculation(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT))) {
     include '../include/_unauthorized.php';
 }
 

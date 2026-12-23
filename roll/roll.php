@@ -122,7 +122,7 @@ if(null !== filter_input(INPUT_POST, 'change-status-submit')) {
         if(empty($error_message)) {
             $sql = "";
             
-            // Стирать старый комментарий может только технолог, остальные - только добавлять новый комментарий к старому
+            // Стирать старый комментарий могут технолог и кладовщик, менеджер - только добавлять новый комментарий к старому
             if(IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_STOREKEEPER]))) {
                 $sql = "update roll set comment = ? where id = ?";
             }

@@ -2,7 +2,8 @@
 include '../include/topscripts.php';
 
 // Права те же, что и на вызывающих страницах: plan/index.php, order/techmap.php
-if(!CanViewPlan()) DenyAccess();
+// Начальнику участка печати план доступен только для просмотра смен
+if(!CanViewPlan() || IsInRole(ROLE_NAMES[ROLE_FLEXOPRINT_HEAD])) DenyAccess();
 RequireOwnCalculation(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT));
 include './calculation.php';
 include './calculation_result.php';

@@ -2,7 +2,7 @@
 include '../include/topscripts.php';
 
 // Авторизация
-if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD]))) {
+if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_SCHEDULER], ROLE_NAMES[ROLE_LAM_HEAD]))) {
     include '../include/_unauthorized.php';
 }
 
@@ -19,6 +19,14 @@ $phone_valid = '';
 if(null !== filter_input(INPUT_POST, 'employee_create_submit')) {
     $role_id = filter_input(INPUT_POST, 'role_id', FILTER_VALIDATE_INT);
     if(empty($role_id)) {
+        $role_id_valid = ISINVALID;
+        $form_valid = false;
+    }
+    
+    // Планировщик не добавляет ламинаторщиков и резчиков, начальник участка ламинации и резки добавляет только их
+    $is_lam_or_cut = in_array($role_id, array(PLAN_ROLE_LAMINATE, PLAN_ROLE_CUT));
+    
+    if((IsInRole(ROLE_NAMES[ROLE_SCHEDULER]) && $is_lam_or_cut) || (IsInRole(ROLE_NAMES[ROLE_LAM_HEAD]) && !$is_lam_or_cut)) {
         $role_id_valid = ISINVALID;
         $form_valid = false;
     }

@@ -9,6 +9,11 @@ if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_ACCOUNTANT], R
     include '../include/_unauthorized.php';
 }
 
+// Чужой менеджер смотреть объект не имеет право
+if(IsForeignCalculation(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT))) {
+    include '../include/_unauthorized.php';
+}
+
 // Если не указан id, направляем к списку заказов
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if($id === null) {
@@ -25,6 +30,8 @@ $amount_valid = '';
 
 // Обработка отправки формы
 if(null !== filter_input(INPUT_POST, 'payment_submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_ACCOUNTANT]));
+    
     $order_id = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
     
     $paid_at = filter_input(INPUT_POST, 'paid_at');

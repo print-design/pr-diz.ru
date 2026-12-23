@@ -9,6 +9,13 @@ if(!IsInRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER], ROLE
 
 $work_id = filter_input(INPUT_GET, 'work_id', FILTER_VALIDATE_INT);
 $machine_id = filter_input(INPUT_GET, 'machine_id', FILTER_VALIDATE_INT);
+
+// Резчику "Сомы" доступен только план резки
+if(IsCutterSoma() && $work_id != WORK_CUTTING) {
+    header('Location: '.BuildQueryAddRemove('work_id', WORK_CUTTING, 'machine_id'));
+    exit();
+}
+
 $from = filter_input(INPUT_GET, 'from');
 
 // Если не указаны work_id или machine_id, перенаправляем на печать/Comiflex

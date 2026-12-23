@@ -18,6 +18,8 @@ function OrderLink($param) {
 
 // Обработка отправки формы
 if(null !== filter_input(INPUT_POST, 'delete-pallet-submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST]));
+    
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $error_message = (new Executer("delete from pallet_roll_status_history where pallet_roll_id in (select id from pallet_roll where pallet_id = ?)", [$id]))->error;
     

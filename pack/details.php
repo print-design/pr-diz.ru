@@ -17,6 +17,8 @@ if($id === null) {
 
 // Смена статуса
 if(null !== filter_input(INPUT_POST, 'confirm_submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_PACKER]));
+    
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $status_id = filter_input(INPUT_POST, 'status_id', FILTER_VALIDATE_INT);
     $form_valid = true;
@@ -53,6 +55,8 @@ $pallet_width_valid = '';
 $pallet_height_valid = '';
 
 if(null !== filter_input(INPUT_POST, 'save_pallet_data_submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_PACKER]));
+    
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $form_valid = true;
     
@@ -103,6 +107,8 @@ if(null !== filter_input(INPUT_POST, 'save_pallet_data_submit')) {
 
 // Очистка веса брутто, количества паллетов и габаритов паллета
 if(null !== filter_input(INPUT_POST, 'clear_pallet_data_submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_PACKER]));
+    
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     
     $scroll = filter_input(INPUT_POST, 'scroll');
@@ -465,7 +471,7 @@ if(null !== filter_input(INPUT_GET, 'error_message')) {
                     ?>
                     <div class="d-flex justify-content-xl-start mt-4">
                         <?php
-                        if($calculation->status_id == ORDER_STATUS_SHIP_READY) {
+                        if($calculation->status_id == ORDER_STATUS_SHIP_READY && !IsInRole(ROLE_NAMES[ROLE_ACCOUNTANT])) {
                             include '../include/pallet_shipping_form.php';
                         }
                         ?>

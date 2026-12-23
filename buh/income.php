@@ -28,6 +28,8 @@ $new_amount_valid = '';
 
 // Обработка отправки формы создания нового поступления
 if(null !== filter_input(INPUT_POST, 'new_income_submit')) {
+    RequireRole(array(ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_ACCOUNTANT]));
+    
     $new_order_id = filter_input(INPUT_POST, 'new_order_id', FILTER_VALIDATE_INT);
     if(empty($new_order_id)) {
         $new_order_id_valid = ISINVALID;
@@ -99,7 +101,7 @@ function GetFilter(&$params) {
     }
     
     $manager = filter_input(INPUT_GET, 'manager');
-    if(empty($manager) && !IsInRole([ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]])) {
+    if(!IsInRole([ROLE_NAMES[ROLE_ACCOUNTANT], ROLE_NAMES[ROLE_TECHNOLOGIST], ROLE_NAMES[ROLE_MANAGER_SENIOR]])) {
         $manager = GetUserId();
     }
     if(!empty($manager)) {
