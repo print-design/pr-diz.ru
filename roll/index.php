@@ -91,6 +91,8 @@ $total_weight = GetRollTotalWeight($status);
         include '../include/head.php';
         ?>
         <style>
+            @page { size: A4 portrait; margin: 0mm; }
+            
             table.typography {
                 border-radius: 15px;
                 box-shadow: 0px 0px 40px rgb(0 0 0 / 15%);
