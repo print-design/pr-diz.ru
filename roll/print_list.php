@@ -39,37 +39,61 @@ $rowcounter = 0;
         ?>
         <style>
             /* В bootstrap для печати задан лист A3, из-за этого на A4 всё печатается мельче */
-            @page { size: A4 landscape; margin: 8mm; }
+            /* Ориентация книжная, слева поле под подшивку (верх, право, низ, лево) */
+            @page { size: A4 portrait; margin: 8mm 5mm 8mm 20mm; }
             
             body {
-                padding: 0 2px;
+                font-family: Arial, sans-serif;
+                padding: 0;
                 min-width: 0 !important;
                 color: black;
             }
             
             h1 {
-                font-size: 28px;
-                line-height: 34px;
+                font-size: 24px;
+                line-height: 30px;
+            }
+            
+            table.table {
+                border-collapse: separate;
+                border-spacing: 0;
+                border-bottom: 0;
             }
             
             /* Размер шрифта списка */
             table.table tr th, table.table tr td {
-                font-size: 18px;
-                line-height: 22px;
+                font-size: 16px;
+                line-height: 19px;
                 height: auto;
-                padding: 5px 4px;
+                padding: 4px 3px;
                 color: black;
                 border: solid 1px gray;
+                border-bottom: 0;
+                border-left: 0;
+            }
+            
+            table.table tr th:first-child, table.table tr td:first-child {
+                border-left: solid 1px gray;
+            }
+            
+            table.table tr:last-child td {
+                border-bottom: solid 1px gray;
+            }
+            
+            table.table td.comment {
+                overflow-wrap: anywhere;
+                min-width: 108px;
             }
             
             table.table tr th {
-                font-size: 13px;
-                line-height: 16px;
+                font-size: 11px;
+                line-height: 13px;
                 font-weight: bold;
             }
             
             table.table tr {
                 page-break-inside: avoid;
+                break-inside: avoid;
             }
         </style>
     </head>
@@ -80,9 +104,9 @@ $rowcounter = 0;
                 <tr>
                     <th>Дата<br /><?=$page_date_label ?></th>
                     <th>Марка пленки</th>
-                    <th>Толщина,<br />мкм</th>
-                    <th>Плотность,<br />г/м<sup>2</sup></th>
-                    <th>Ширина,<br />мм</th>
+                    <th>Толщ.,<br />мкм</th>
+                    <th>Плотн.,<br />г/м<sup>2</sup></th>
+                    <th>Шир.,<br />мм</th>
                     <th>Вес,<br />кг</th>
                     <th>Длина,<br />м</th>
                     <th>Поставщик</th>
@@ -107,7 +131,7 @@ $rowcounter = 0;
                     <td><?= htmlspecialchars($row['supplier'] ?? '') ?></td>
                     <td class="text-nowrap"><?=($row['type'] == 'pallet_roll' ? 'П'.$row['pallet_id'].'Р'.$row['ordinal'] : 'Р'.$row['id']) ?></td>
                     <td class="text-nowrap font-weight-bold"><?= htmlspecialchars($row['cell'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($row['comment'] ?? '') ?></td>
+                    <td class="comment"><?= htmlspecialchars($row['comment'] ?? '') ?></td>
                 </tr>
                 <?php
                 endwhile;
