@@ -219,7 +219,7 @@ function GetSelvageNameExt($param, $param_width) {
     <?php endfor; ?><!-- for($i=1; $i<=$calculation->ink_number; $i++): -->
 </table>
 <!-- Второй прогон -->
-<?php if($calculation->machine_id == PRINTER_SOMA_OPTIMA && !empty($calculation->ink_run2_number)): ?>
+<?php if(($calculation->machine_id == PRINTER_SOMA_OPTIMA || $calculation->machine_id == PRINTER_SOMA_OPTIMA_2) && !empty($calculation->ink_run2_number)): ?>
 <p class="font-weight-bold mt-3">Второй прогон: <?=$calculation->ink_run2_number." ".GetInkWithCases($calculation->ink_number) ?></p>
 
 <table class="table w-100">
@@ -307,7 +307,7 @@ function GetSelvageNameExt($param, $param_width) {
             ?>
         </td>
     </tr>
-    <?php endfor; ?><!-- if($calculation->machine_id == PRINTER_SOMA_OPTIMA && !empty($calculation->ink_run2_number)): -->
+    <?php endfor; ?><!-- if(($calculation->machine_id == PRINTER_SOMA_OPTIMA || $calculation->machine_id == PRINTER_SOMA_OPTIMA_2) && !empty($calculation->ink_run2_number)): -->
 </table>
 <?php endif; ?>
 <!-- Конец: Второй прогон -->

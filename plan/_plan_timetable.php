@@ -44,7 +44,7 @@ class PlanTimetable {
         }
         
         // Работники2
-        if($this->work_id == WORK_PRINTING && ($this->machine_id == PRINTER_COMIFLEX || $this->machine_id == PRINTER_SOMA_OPTIMA)) {
+        if($this->work_id == WORK_PRINTING && ($this->machine_id == PRINTER_COMIFLEX || $this->machine_id == PRINTER_SOMA_OPTIMA || $this->machine_id == PRINTER_SOMA_OPTIMA_2)) {
             $sql = "select ws.date, ws.shift, e.id, e.first_name, e.last_name "
                     . "from plan_workshift2 ws "
                     . "left join plan_employee e on ws.employee2_id = e.id "

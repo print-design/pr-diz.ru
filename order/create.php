@@ -696,7 +696,7 @@ if(null !== filter_input(INPUT_POST, 'create_calculation_submit')) {
         $number_in_raport = $work_type_id == WORK_TYPE_SELF_ADHESIVE ? filter_input (INPUT_POST, 'number_in_raport_2') : filter_input(INPUT_POST, 'number_in_raport'); if(empty($number_in_raport)) $number_in_raport = null;
         $lamination_roller_width = filter_input(INPUT_POST, 'lamination_roller_width'); if(empty($lamination_roller_width)) $lamination_roller_width = null;
         $ink_number = filter_input(INPUT_POST, 'ink_number'); if(null == $ink_number) $ink_number = null;
-        $ink_run2_number = filter_input(INPUT_POST, 'ink_run2_number'); if(null == $ink_run2_number) $ink_run2_number = null; if($machine_id != PRINTER_SOMA_OPTIMA) $ink_run2_number = null;
+        $ink_run2_number = filter_input(INPUT_POST, 'ink_run2_number'); if(null == $ink_run2_number) $ink_run2_number = null; if($machine_id != PRINTER_SOMA_OPTIMA && $machine_id != PRINTER_SOMA_OPTIMA_2) $ink_run2_number = null;
         
         $manager_id = GetUserId();
         
@@ -3645,7 +3645,7 @@ if((!empty($lamination1_film_id) || !empty($lamination1_individual_film_name)) &
                             });
                             
                     // Показываем поля "только второй прогон" только для SOMA Optima
-                    if($(this).val() == <?= PRINTER_SOMA_OPTIMA ?>) {
+                    if($(this).val() == <?= PRINTER_SOMA_OPTIMA ?> || $(this).val() == <?= PRINTER_SOMA_OPTIMA_2 ?>) {
                         $('.run2-only').removeClass('d-none');
                     }
                     else {
@@ -4119,7 +4119,7 @@ if((!empty($lamination1_film_id) || !empty($lamination1_individual_film_name)) &
                     }
                     
                     // Показываем поля "только второй прогон" только для SOMA Optima
-                    if($('#machine_id').val() == <?= PRINTER_SOMA_OPTIMA ?>) {
+                    if($('#machine_id').val() == <?= PRINTER_SOMA_OPTIMA ?> || $('#machine_id').val() == <?= PRINTER_SOMA_OPTIMA_2 ?>) {
                         $('.run2-only').removeClass('d-none');
                     }
                     else {

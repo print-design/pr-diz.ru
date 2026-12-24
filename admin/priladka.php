@@ -166,7 +166,7 @@ if($row = $fetcher->Fetch()) {
                 <input type="hidden" id="machine_id" name="machine_id" value="<?= $machine_id ?>" />
                 <div class="row">
                     <div class="col-12 col-md-4 col-lg-2">
-                        <?php if($machine_id == PRINTER_SOMA_OPTIMA): ?>
+                        <?php if($machine_id == PRINTER_SOMA_OPTIMA || $machine_id == PRINTER_SOMA_OPTIMA_2): ?>
                         <h2>Прогон 1</h2>
                         <?php endif; ?>
                         <div class="form-group">
@@ -196,7 +196,7 @@ if($row = $fetcher->Fetch()) {
                         </div>
                         <button type="submit" id="norm_priladka_submit" name="norm_priladka_submit" class="btn btn-dark w-100 mt-5">Сохранить</button>
                     </div>
-                    <?php if($machine_id == PRINTER_SOMA_OPTIMA): ?>
+                    <?php if($machine_id == PRINTER_SOMA_OPTIMA || $machine_id == PRINTER_SOMA_OPTIMA_2): ?>
                     <div class="col-12 col-md-4 col-lg-2">
                         <h2>Прогон 2</h2>
                         <div class="form-group">
