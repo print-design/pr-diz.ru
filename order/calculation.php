@@ -2076,7 +2076,7 @@ class Calculation extends CalculationBase {
             $this->ink_kg_prices[$i] = $ink_kg_price;
             
             // Цена 1 кг КраскаСмеси, руб
-            $mix_ink_kg_price = (($ink_kg_price * 1) + ($ink_solvent_kg_price * $this->data_ink->solvent_part)) / $this->ink_1kg_mix_weight;
+            $mix_ink_kg_price = (($ink_kg_price * 1) + ($ink_solvent_kg_price * $ink_solvent_currency * $this->data_ink->solvent_part)) / $this->ink_1kg_mix_weight;
             $this->mix_ink_kg_prices[$i] = $mix_ink_kg_price;
             
             // Расход КраскаСмеси, кг
@@ -2150,7 +2150,7 @@ class Calculation extends CalculationBase {
             $this->ink_kg_prices_run2[$i] = $ink_kg_price;
             
             // Цена 1 кг КраскаСмеси, руб
-            $mix_ink_kg_price = (($ink_kg_price * 1) + ($ink_solvent_kg_price * $this->data_ink->solvent_part)) / $this->ink_1kg_mix_weight;
+            $mix_ink_kg_price = (($ink_kg_price * 1) + ($ink_solvent_kg_price * $ink_solvent_currency * $this->data_ink->solvent_part)) / $this->ink_1kg_mix_weight;
             $this->mix_ink_kg_prices_run2[$i] = $mix_ink_kg_price;
             
             // Расход КраскаСмеси, кг

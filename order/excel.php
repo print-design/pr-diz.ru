@@ -767,9 +767,9 @@ if(!empty($id)) {
         
         $sheet->setCellValue('A'.(++$rowindex), "Цена 1 кг КраскаСмеси $i, руб");
         $sheet->setCellValue("B$rowindex", $calculation->mix_ink_kg_prices[$i]);
-        $sheet->setCellValue("C$rowindex", "|= ((".DisplayNumber($calculation->ink_kg_prices[$i], 5)." * 1) + (".DisplayNumber($ink_solvent_kg_price, 5)." * ".DisplayNumber($calculation->data_ink->solvent_part, 5).")) / ".DisplayNumber($calculation->ink_1kg_mix_weight, 5));
-        $sheet->setCellValue("D$rowindex", "=((".$calculation->ink_kg_prices[$i]."*1)+(".$ink_solvent_kg_price."*".$calculation->data_ink->solvent_part."))/".$calculation->ink_1kg_mix_weight);
-        $sheet->setCellValue("E$rowindex", "((цена 1 кг чистой краски $i * 1) + (цена 1 кг чистого растворителя * расход растворителя на 1 кг краски)) / расход КраскаСмеси на 1 кг краски");
+        $sheet->setCellValue("C$rowindex", "|= ((".DisplayNumber($calculation->ink_kg_prices[$i], 5)." * 1) + (".DisplayNumber($ink_solvent_kg_price, 5)." * ".DisplayNumber($ink_solvent_currency, 5)." * ".DisplayNumber($calculation->data_ink->solvent_part, 5).")) / ".DisplayNumber($calculation->ink_1kg_mix_weight, 5));
+        $sheet->setCellValue("D$rowindex", "=((".$calculation->ink_kg_prices[$i]."*1)+(".$ink_solvent_kg_price."*".$ink_solvent_currency."*".$calculation->data_ink->solvent_part."))/".$calculation->ink_1kg_mix_weight);
+        $sheet->setCellValue("E$rowindex", "((цена 1 кг чистой краски $i * 1) + (цена 1 кг чистого растворителя * курс валюты * расход растворителя на 1 кг краски)) / расход КраскаСмеси на 1 кг краски");
         
         $sheet->setCellValue('A'.(++$rowindex), "Расход КраскаСмеси $i, кг");
         $sheet->setCellValue("B$rowindex", $calculation->ink_expenses[$i]);
@@ -831,9 +831,9 @@ if(!empty($id)) {
         
         $sheet->setCellValue('A'.(++$rowindex), "Цена 1 кг КраскаСмеси $i Второй прогон, руб");
         $sheet->setCellValue("B$rowindex", $calculation->mix_ink_kg_prices_run2[$i]);
-        $sheet->setCellValue("C$rowindex", "|= ((".DisplayNumber($calculation->ink_kg_prices_run2[$i], 5)." * 1) + (".DisplayNumber($ink_solvent_kg_price, 5)." * ".DisplayNumber($calculation->data_ink->solvent_part, 5).")) / ".DisplayNumber($calculation->ink_1kg_mix_weight, 5));
-        $sheet->setCellValue("D$rowindex", "=((".$calculation->ink_kg_prices_run2[$i]."*1)+(".$ink_solvent_kg_price."*".$calculation->data_ink->solvent_part."))/".$calculation->ink_1kg_mix_weight);
-        $sheet->setCellValue("E$rowindex", "((цена 1 кг чистой краски $i * 1) + (цена 1 кг чистого растворителя * расход растворителя на 1 кг краски)) / расход КраскаСмеси на 1 кг краски");
+        $sheet->setCellValue("C$rowindex", "|= ((".DisplayNumber($calculation->ink_kg_prices_run2[$i], 5)." * 1) + (".DisplayNumber($ink_solvent_kg_price, 5)." * ".DisplayNumber($ink_solvent_currency, 5)." * ".DisplayNumber($calculation->data_ink->solvent_part, 5).")) / ".DisplayNumber($calculation->ink_1kg_mix_weight, 5));
+        $sheet->setCellValue("D$rowindex", "=((".$calculation->ink_kg_prices_run2[$i]."*1)+(".$ink_solvent_kg_price."*".$ink_solvent_currency."*".$calculation->data_ink->solvent_part."))/".$calculation->ink_1kg_mix_weight);
+        $sheet->setCellValue("E$rowindex", "((цена 1 кг чистой краски $i * 1) + (цена 1 кг чистого растворителя * курс валюты * расход растворителя на 1 кг краски)) / расход КраскаСмеси на 1 кг краски");
         
         $sheet->setCellValue('A'.(++$rowindex), "Расход КраскаСмеси $i Второй прогон, кг");
         $sheet->setCellValue("B$rowindex", $calculation->ink_expenses_run2[$i]);
