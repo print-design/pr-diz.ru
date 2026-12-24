@@ -2465,7 +2465,7 @@ class Calculation extends CalculationBase {
         
         // Этикеток в 1 м. пог.
         if($this->work_type_id != WORK_TYPE_NOPRINT) {
-            $this->number_in_meter = 1 / $this->length * 1000;
+            $this->number_in_meter = floatval($this->length) > 0 ? 1 / $this->length * 1000 : 0;
         }
     }
 }
@@ -3064,7 +3064,7 @@ class CalculationSelfAdhesive extends CalculationBase {
         //***************************
         
         // Этикеток в 1 м. пог.
-        $this->number_in_meter = $this->number_in_raport_pure / $this->raport * 1000;
+        $this->number_in_meter = floatval($this->raport) > 0 ? $this->number_in_raport_pure / $this->raport * 1000 : 0;
     }
 }
 ?>

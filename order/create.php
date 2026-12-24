@@ -514,9 +514,14 @@ if(null !== filter_input(INPUT_POST, 'create_calculation_submit')) {
     
     // Проверка валидности рапорта
     if($work_type_id != WORK_TYPE_NOPRINT) {
-        if(null == filter_input(INPUT_POST, 'raport')) {
+        if(floatval(str_replace(',', '.', filter_input(INPUT_POST, 'raport') ?? '')) <= 0) {
             $raport_valid = ISINVALID;
             $form_valid = false;
+            $error_message = "Укажите рапорт";
+        }
+        elseif(floatval(str_replace(',', '.', filter_input(INPUT_POST, $work_type_id == WORK_TYPE_SELF_ADHESIVE ? 'length_2' : 'length') ?? '')) <= 0) {
+            $form_valid = false;
+            $error_message = "Не заполнена длина этикетки";
         }
     }
     
@@ -614,10 +619,15 @@ if(null !== filter_input(INPUT_POST, 'create_calculation_submit')) {
         }
     }
     
-    // Если есть второй прогон, но нет норм по второму прогону для данной машины, запрещаем создавать расчёт
-    if(!empty($ink_run2_number) && (empty($price_run2) || empty($speed_run2) || empty($time_run2) || empty($length_run2) || empty($waste_percent_run2))) {
-        $error_message = "Не заполнены 'Нормы' для второго прогона по этой машине";
-        $form_valid = false;
+    // Если для машины нет норм (в том числе по второму прогону, когда он есть), запрещаем создавать расчёт
+    if($work_type_id != WORK_TYPE_NOPRINT) {
+        $has_run2 = !empty($ink_run2_number) && ($machine_id == PRINTER_SOMA_OPTIMA || $machine_id == PRINTER_SOMA_OPTIMA_2);
+        $norms_error = empty($machine_id) ? "Не выбрана печатная машина" : GetPrinterNormsError($machine_id, $has_run2);
+        
+        if(!empty($norms_error)) {
+            $error_message = $norms_error;
+            $form_valid = false;
+        }
     }
     
     if($form_valid) {
@@ -949,7 +959,7 @@ if(!empty($id)) {
             . "from calculation c where c.id = ?";
     $fetcher = new Fetcher($sql, [$id]);
     $row = $fetcher->Fetch();
-    $error_message = $fetcher->error;
+    if(empty($error_message)) $error_message = $fetcher->error;
 }
 
 $date = null;
@@ -1434,7 +1444,7 @@ if(!empty(filter_input(INPUT_POST, 'quantity_1'))) {
 elseif(filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) !== null) {
     $sql_quantity = "select quantity from calculation_quantity where calculation_id = ?";
     $fetcher_quantity = new Fetcher($sql_quantity, [$id]);
-    $error_message = $fetcher_quantity->error;
+    if(empty($error_message)) $error_message = $fetcher_quantity->error;
 
     $qi = 1;
     $quantity_var = "quantity_$qi";
@@ -1777,6 +1787,10 @@ if((!empty($lamination1_film_id) || !empty($lamination1_individual_film_name)) &
                         </div>
                         <?php
                         if(null !== filter_input(INPUT_POST, 'create_calculation_submit')):
+                        // Пустые поля не должны прерывать показ формы с ошибками
+                        $density_sum = floatval($density1) + floatval($density2) + floatval($density3);
+                        $square_by_kg = $density_sum > 0 ? floatval($quantity) * 1000 / $density_sum : 0;
+                        $square_by_pcs = floatval($streams_number) > 0 ? $stream_widths_sum / floatval($streams_number) * floatval($length) * floatval($quantity) / 1000 / 1000 : 0;
                         $min_m2_when_kg_class = " d-none"; // $min_m2_when_kg_invalid ? "" : " d-none";
                         $min_kg_when_pcs_class = " d-none"; // $min_kg_when_pcs_invalid ? "" : " d-none";
                         $min_m2_when_pcs_class = " d-none"; // $min_m2_when_pcs_invalid ? "" : " d-none";
@@ -1785,19 +1799,19 @@ if((!empty($lamination1_film_id) || !empty($lamination1_individual_film_name)) &
                             Объем заказа не соответствует формуле: <br />
                             min m2 <= объем заказа КГ * 1000 / сумма удельных весов<br />
                             <?=$min_square.' <= '.$quantity.' * 1000 / ('.$density1.' + '.$density2.' + '.$density3.')' ?><br />
-                            <?=$min_square.' <= '.($quantity * 1000 / ($density1 + $density2 + $density3)) ?><br /><br />
+                            <?=$min_square.' <= '.$square_by_kg ?><br /><br />
                         </div>
                         <div id="min_kg_when_pcs_invalid" class="text-danger<?=$min_kg_when_pcs_class ?>">
                             Объем заказа не соответствует формуле: <br />
                             min кг <= суммарная ширина ручьев / кол-во ручьев * длина этикетки * объем заказа ШТ / 1000 / 1000 * сумма удельных весов / 1000<br />
                             <?=$min_weight.' <= '.$stream_widths_string.' / '.$streams_number.' * '.$length.' * '.$quantity.' / 1000 / 1000 * ('.$density1.' + '.$density2.' + '.$density3.') / 1000' ?><br />
-                            <?=$min_weight.' <= '.($stream_widths_sum / $streams_number * $length * $quantity / 1000 / 1000 * ($density1 + $density2 + $density3) / 1000) ?><br /><br />
+                            <?=$min_weight.' <= '.($square_by_pcs * $density_sum / 1000) ?><br /><br />
                         </div>
                         <div id="min_m2_when_pcs_invalid" class="text-danger<?=$min_m2_when_pcs_class ?>">
                             Объем заказа не соответствует формуле: <br />
                             min m2 <= суммарная ширина ручьев / кол-во ручьев * длина этикетки * объем заказа ШТ / 1000 / 1000<br />
                             <?=$min_square.' <= '.$stream_widths_string.' / '.$streams_number.' * '.$length.' * '.$quantity.' / 1000 / 1000' ?><br />
-                            <?=$min_square.' <= '.($stream_widths_sum / $streams_number * $length * $quantity / 1000 / 1000) ?><br /><br />
+                            <?=$min_square.' <= '.$square_by_pcs ?><br /><br />
                         </div>
                         <?php
                         $quantity_too_little_class = ($min_m2_when_kg_invalid || $min_kg_when_pcs_invalid || $min_m2_when_pcs_invalid) ? "" : " d-none";

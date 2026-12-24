@@ -74,6 +74,14 @@ $edition->Date = $date;
 $edition->Shift = $shift;
 
 if($work_id == WORK_PRINTING) {
+    // Без норм машины время работы не посчитать
+    $error = GetPrinterNormsError($machine_id, !empty($run2));
+    
+    if(!empty($error)) {
+        echo json_encode(array('error' => $error));
+        exit();
+    }
+    
     $machine_speed = 0;
     $machine_tuning_time = 0;
     $machine_waste_percent = 0;
@@ -120,6 +128,11 @@ elseif($work_id == WORK_LAMINATION) {
         $laminator_tuning_time = $row['time'];
         $laminator_waste_percent = $row['waste_percent'];
     }
+    if(empty(floatval($laminator_speed))) {
+        echo json_encode(array('error' => "Для этой машины не заполнены нормы ламинатора. Обратитесь к технологу (раздел «Нормы»)."));
+        exit();
+    }
+    
     $edition->WorkTime = ($laminator_tuning_time / 60.0) + ($length_pure * (1 + ($laminator_waste_percent / 100.0)) / $laminator_speed / 1000.0);
 }
 elseif($work_id == WORK_CUTTING) {
@@ -130,6 +143,11 @@ elseif($work_id == WORK_CUTTING) {
     if($row = $fetcher->Fetch()) {
         $cutter_time = floatval($row['time']);
         $cutter_speed = floatval($row['speed']);
+    }
+    
+    if(empty(floatval($cutter_speed))) {
+        echo json_encode(array('error' => "Для этой машины не заполнены нормы резки. Обратитесь к технологу (раздел «Нормы»)."));
+        exit();
     }
     
     $edition->WorkTime = ($length_pure_1 / $cutter_speed / 1000.0) + ($cutter_time / 60.0);

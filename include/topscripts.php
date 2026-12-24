@@ -368,6 +368,34 @@ function RequirePlanEditByRecord($plan_type, $id) {
     RequirePlanEdit($row['work_id']);
 }
 
+// Проверяет, заполнены ли "Нормы" для печатной машины. Возвращает текст ошибки или пустую строку.
+// Без норм расчёт не прерывается, а даёт заниженную себестоимость, поэтому проверять нужно до сохранения расчёта.
+function GetPrinterNormsError($machine_id, $has_run2) {
+    $machine = (new Fetcher("select price, speed, width, price_run2, speed_run2 from norm_machine where machine_id = ? order by id desc limit 1", [$machine_id]))->Fetch();
+    $priladka = (new Fetcher("select time, length, time_run2, length_run2, waste_percent_run2 from norm_priladka where machine_id = ? order by id desc limit 1", [$machine_id]))->Fetch();
+    $missing = array();
+    
+    if(!$machine || floatval($machine['price']) <= 0 || floatval($machine['speed']) <= 0 || floatval($machine['width']) <= 0) {
+        array_push($missing, "нормы работы оборудования");
+    }
+    elseif($has_run2 && (floatval($machine['price_run2']) <= 0 || floatval($machine['speed_run2']) <= 0)) {
+        array_push($missing, "нормы работы оборудования для второго прогона");
+    }
+    
+    if(!$priladka || floatval($priladka['time']) <= 0 || floatval($priladka['length']) <= 0) {
+        array_push($missing, "приладка");
+    }
+    elseif($has_run2 && (floatval($priladka['time_run2']) <= 0 || floatval($priladka['length_run2']) <= 0 || floatval($priladka['waste_percent_run2']) <= 0)) {
+        array_push($missing, "приладка для второго прогона");
+    }
+    
+    if(count($missing) == 0) {
+        return '';
+    }
+    
+    return "Для машины «".(PRINTER_NAMES[$machine_id] ?? $machine_id)."» не заполнены: ".implode(", ", $missing).". Обратитесь к технологу (раздел «Нормы»).";
+}
+
 function DisplayNumber($value, $decimals) {
     if(is_float($value) || is_double($value) || is_int($value)) {
         return number_format($value ?? 0, $decimals ?? 0, ",", " ");
