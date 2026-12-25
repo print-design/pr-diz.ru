@@ -2307,7 +2307,8 @@ $calculated = in_array($calculation->status_id, ORDER_STATUSES_CALCULATED);
                 formData.set('id', id);
                 formData.set('image', image);
                 formData.set('resolution', resolution);
-                formData.set('file', $("#image" + image + "_" + object + "_" + id)[0].files[0]);
+                var file = $("#image" + image + "_" + object + "_" + id)[0].files[0];
+                formData.set('file', file);
                 
                 $.ajax({
                     url: "_upload_image.php",
@@ -2319,6 +2320,7 @@ $calculated = in_array($calculation->status_id, ORDER_STATUSES_CALCULATED);
                     success: function(response) {
                         if(response.error.length > 0) {
                             alert(response.error);
+                            $("#image" + image + "_" + object + "_" + id).val('');
                             $('#mini_image' + image + '_' + object + '_' + id).removeAttr('src');
                             $('#mini_image' + image + '_wrapper_' + object + '_' + id).removeClass('d-block');
                             $('#mini_image' + image + '_wrapper_' + object + '_' + id).addClass('d-none');
@@ -2347,7 +2349,16 @@ $calculated = in_array($calculation->status_id, ORDER_STATUSES_CALCULATED);
                         }
                     },
                     error: function() {
-                        if(resolution > 250) {
+                        // Разрешение (resolution) влияет только на превращение PDF в картинку,
+                        // поэтому повторять загрузку с меньшим разрешением есть смысл только для PDF
+                        if(file.type !== 'application/pdf') {
+                            alert('Ошибка при загрузке файла. Возможно, он слишком большой.');
+                            $('#mini_image' + image + '_' + object + '_' + id).removeAttr('src');
+                            $('#mini_image' + image + '_wrapper_' + object + '_' + id).removeClass('d-block');
+                            $('#mini_image' + image + '_wrapper_' + object + '_' + id).addClass('d-none');
+                            $("#image" + image + "_" + object + "_" + id).val('');
+                        }
+                        else if(resolution > 250) {
                             UploadImage(object, id, image, 250);
                         }
                         else if (resolution > 200) {

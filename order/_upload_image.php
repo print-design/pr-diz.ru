@@ -61,7 +61,7 @@ if(!empty($object) && !empty($id) && !empty($image) && !empty($_FILES['file']) &
             $myimage = new MyImage($input_file);
             $file_uploaded = $myimage->ResizeAndSave($_SERVER['DOCUMENT_ROOT'].APPLICATION."/content/$object/mini/", $id."_".$image, IMAGE_MINI_WIDTH, IMAGE_MINI_HEIGHT);
             if(!$file_uploaded) {
-                $result['info'] .= $myimage->errorMessage;
+                $result['error'] = $myimage->errorMessage ?? "Не удалось сохранить картинку.";
             }
         }
         else {
@@ -76,7 +76,7 @@ if(!empty($object) && !empty($id) && !empty($image) && !empty($_FILES['file']) &
         $myimage = new MyImage($input_file);
         $file_uploaded = $myimage->ResizeAndSave($_SERVER['DOCUMENT_ROOT'].APPLICATION."/content/$object/mini/", $id."_".$image, IMAGE_MINI_WIDTH, IMAGE_MINI_HEIGHT);
         if(!$file_uploaded) {
-            $result['info'] .= $myimage->errorMessage;
+            $result['error'] = $myimage->errorMessage ?? "Не удалось сохранить картинку.";
         }
     }
     
@@ -85,7 +85,7 @@ if(!empty($object) && !empty($id) && !empty($image) && !empty($_FILES['file']) &
         $myimage = new MyImage($input_file);
         $file_uploaded = $myimage->ResizeAndSave($_SERVER['DOCUMENT_ROOT'].APPLICATION."/content/$object/", $id."_".$image, IMAGE_WIDTH, IMAGE_HEIGHT);
         if(!$file_uploaded) {
-            $result['info'] .= $myimage->errorMessage;
+            $result['error'] = $myimage->errorMessage ?? "Не удалось сохранить картинку.";
         }
         
         $database_updated = false;
@@ -186,6 +186,9 @@ if(!empty($object) && !empty($id) && !empty($image) && !empty($_FILES['file']) &
             }
         }
     }
+}
+elseif(!empty($_FILES['file']) && in_array($_FILES['file']['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE))) {
+    $result['error'] = "Файл слишком большой. Сервер принимает файлы до ".ini_get('upload_max_filesize').".";
 }
 else {
     $result['error'] = "Данные не получены.";
