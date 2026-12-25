@@ -29,13 +29,7 @@ function VerifyUserPasswordByIdOrLegacy($user_id, $password) {
     return hash_equals(strtoupper($row['password']), '*'.strtoupper(sha1(sha1($password, true))));
 }
 
-// Обработка отправки формы - удаление пользователя
-if(null !== filter_input(INPUT_POST, 'delete_user_submit')) {
-    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-    $error_message = (new Executer("delete from user where id=?", [$id]))->error;
-}
-
-// Обработка отправки формы - смена пароля
+// Валидация формы
 $form_valid = true;
 $error_message = '';
 
@@ -48,6 +42,7 @@ $user_change_password_confirm_message = '';
 
 $user_change_password_confirm_fio = '';
 
+// Обработка отправки формы - смена пароля
 if(null !== filter_input(INPUT_POST, 'user_change_password_submit')) {
     if(empty(filter_input(INPUT_POST, "user_change_password_old"))) {
         $user_change_password_old_valid = ISINVALID;
@@ -127,6 +122,12 @@ if(null !== filter_input(INPUT_POST, 'graph_key_delete_submit')) {
     $sql = "update user set graph_key = '' where id = ?";
     $executer = new Executer($sql, [$graph_key_delete_id]);
     $error_message = $executer->error;
+}
+
+// Обработка отправки формы - удаление пользователя
+if(null !== filter_input(INPUT_POST, 'delete_user_submit')) {
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $error_message = (new Executer("delete from user where id=?", [$id]))->error;
 }
 ?>
 <!DOCTYPE html>

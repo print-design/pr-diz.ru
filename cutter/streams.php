@@ -17,7 +17,7 @@ $streams_count = $opened_roll['streams_count'];
 
 // Если нет незакрытой нарезки, переходим на первую страницу
 if(empty($cutting_id)) {
-    header("Location: ",APPLICATION.'/cutter/');
+    header("Location: ".APPLICATION.'/cutter/');
 }
 
 // Валидация формы
@@ -70,7 +70,7 @@ if(null !== filter_input(INPUT_POST, 'next-submit')) {
         if(empty(filter_input(INPUT_POST, 'cell_'.$i))) {
             $cell_valid_name = 'cell_'.$i.'_valid';
             $$cell_valid_name = ISINVALID;
-            $cell_message = 'cell_'.$i.'_valid';
+            $cell_message = 'cell_'.$i.'_message';
             $$cell_message = "Ячейка для ручья $i обязательно";
             $form_valid = false;
         }

@@ -41,44 +41,26 @@ class PlanShift {
                 }
             }
             
-            // Проверяем, чтобы position увеличивались от одного тиража/события к другому (не было повторяющихся position)
+            // Проверяем, чтобы position увеличивались от одного тиража/события к другому (не было повторяющихся position).
+            // Если position не больше предыдущей, ставим "предыдущая + 1": 1, 1, 1, 2 превращается в 1, 2, 3, 4.
             $previous_position = 0;
             
             foreach($this->editions as $key => $value)  {
-                if($previous_position == $value['position']) {
-                    if($value['type'] == PLAN_TYPE_EVENT) {
-                        $sql = "update plan_event set position = ifnull(position, 0) + 1 where id = ?";
-                        $executer = new Executer($sql, [$value['id']]);
-                        $error = $executer->error;
-                        
-                        if(empty($error)) {
-                            $sql = "select position from plan_event where id = ?";
-                            $fetcher = new Fetcher($sql, [$value['id']]);
-                            if($row = $fetcher->Fetch()) {
-                                $edition = $value;
-                                $edition['position'] = $row['position'];
-                                $this->editions[$key] = $edition;
-                            }
-                        }
-                    }
-                    elseif($value['type'] == PLAN_TYPE_EDITION) {
-                        $sql = "update plan_edition set position = ifnull(position, 0) + 1 where id = ?";
-                        $executer = new Executer($sql, [$value['id']]);
-                        $error = $executer->error;
-                        
-                        if(empty($error)) {
-                            $sql = "select position from plan_edition where id = ?";
-                            $fetcher = new Fetcher($sql, [$value['id']]);
-                            if($row = $fetcher->Fetch()) {
-                                $edition = $value;
-                                $edition['position'] = $row['position'];
-                                $this->editions[$key] = $edition;
-                            }
-                        }
+                $position = intval($value['position']);
+                
+                // У допечатки своей position в базе нет, её не меняем
+                if($position <= $previous_position && $value['type'] != PLAN_TYPE_CONTINUATION) {
+                    $new_position = $previous_position + 1;
+                    $table = $value['type'] == PLAN_TYPE_EVENT ? "plan_event" : "plan_edition";
+                    $executer = new Executer("update $table set position = ? where id = ?", [$new_position, $value['id']]);
+                    
+                    if(empty($executer->error)) {
+                        $position = $new_position;
+                        $this->editions[$key]['position'] = $new_position;
                     }
                 }
                 
-                $previous_position = $this->editions[$key]['position'];
+                $previous_position = max($previous_position, $position);
             }
             
             // Отображаем тиражи и события
